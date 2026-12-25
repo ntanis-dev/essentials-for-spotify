@@ -381,7 +381,7 @@ class Wrapper extends EventEmitter {
 	}
 
 	async #forwardSeekRaw(song, time, deviceId = this.#lastDeviceId) {
-		if (this.#lastDisallowFlags.includes('seeking') || this.#lastDisallowFlags.includes('interrupting_playback') || this.#lastUser?.product !== 'premium')
+		if (this.#lastDisallowFlags.includes('seeking') || this.#lastDisallowFlags.includes('interrupting_playback') || this.#isKnownNonPremium)
 			return constants.WRAPPER_RESPONSE_NOT_AVAILABLE
 
 		return this.#wrapCall(async () => {
@@ -400,7 +400,7 @@ class Wrapper extends EventEmitter {
 	}
 
 	async #backwardSeekRaw(song, time, deviceId = this.#lastDeviceId) {
-		if (this.#lastDisallowFlags.includes('seeking') || this.#lastDisallowFlags.includes('interrupting_playback') || this.#lastUser?.product !== 'premium')
+		if (this.#lastDisallowFlags.includes('seeking') || this.#lastDisallowFlags.includes('interrupting_playback') || this.#isKnownNonPremium)
 			return constants.WRAPPER_RESPONSE_NOT_AVAILABLE
 
 		return this.#wrapCall(async () => {
@@ -421,7 +421,7 @@ class Wrapper extends EventEmitter {
 	}
 
 	async #turnOnShuffle(deviceId = this.#lastDeviceId) {
-		if (this.#lastDisallowFlags.includes('toggling_shuffle') || this.#lastUser?.product !== 'premium')
+		if (this.#lastDisallowFlags.includes('toggling_shuffle') || this.#isKnownNonPremium)
 			return constants.WRAPPER_RESPONSE_NOT_AVAILABLE
 
 		return this.#wrapCall(async () => {
@@ -436,7 +436,7 @@ class Wrapper extends EventEmitter {
 	}
 
 	async #turnOnContextRepeat(deviceId = this.#lastDeviceId) {
-		if (this.#lastDisallowFlags.includes('toggling_repeat_context') || this.#lastUser?.product !== 'premium')
+		if (this.#lastDisallowFlags.includes('toggling_repeat_context') || this.#isKnownNonPremium)
 			return constants.WRAPPER_RESPONSE_NOT_AVAILABLE
 
 		return this.#wrapCall(async () => {
@@ -451,7 +451,7 @@ class Wrapper extends EventEmitter {
 	}
 
 	async #turnOnTrackRepeat(deviceId = this.#lastDeviceId) {
-		if (this.#lastDisallowFlags.includes('toggling_repeat_track') || this.#lastUser?.product !== 'premium')
+		if (this.#lastDisallowFlags.includes('toggling_repeat_track') || this.#isKnownNonPremium)
 			return constants.WRAPPER_RESPONSE_NOT_AVAILABLE
 
 		return this.#wrapCall(async () => {
@@ -466,7 +466,7 @@ class Wrapper extends EventEmitter {
 	}
 
 	async #setPlaybackVolume(volumePercent, deviceId = this.#lastDeviceId) {
-		if (this.#lastDisallowFlags.includes('volume') || (this.#lastDisallowFlags.includes('interrupting_playback') && volumePercent <= 0) || this.#lastUser?.product !== 'premium')
+		if (this.#lastDisallowFlags.includes('volume') || (this.#lastDisallowFlags.includes('interrupting_playback') && volumePercent <= 0) || this.#isKnownNonPremium)
 			return constants.WRAPPER_RESPONSE_NOT_AVAILABLE
 
 		return this.#wrapCall(async () => {
@@ -646,6 +646,11 @@ class Wrapper extends EventEmitter {
 		this.emit('userChanged', user)
 	}
 
+	// Spotify omits "product" for Development Mode apps since February 2026, so only block when it reports another plan.
+	get #isKnownNonPremium() {
+		return !!this.#lastUser?.product && this.#lastUser.product !== 'premium'
+	}
+
 	#onSongChangeExpected(byTime = false) {
 		clearTimeout(this.#songChangeForceUpdatePlaybackStateTimeout)
 
@@ -693,7 +698,7 @@ class Wrapper extends EventEmitter {
 	}
 
 	async resumePlayback(deviceId = this.#lastDeviceId) {
-		if (this.#lastPlaying || this.#lastUser?.product !== 'premium')
+		if (this.#lastPlaying || this.#isKnownNonPremium)
 			return constants.WRAPPER_RESPONSE_NOT_AVAILABLE
 
 		return this.#wrapCall(async () => {
@@ -711,7 +716,7 @@ class Wrapper extends EventEmitter {
 	}
 
 	async pausePlayback(deviceId = this.#lastDeviceId) {
-		if ((!this.#lastPlaying) || this.#lastDisallowFlags.includes('interrupting_playback') || this.#lastUser?.product !== 'premium')
+		if ((!this.#lastPlaying) || this.#lastDisallowFlags.includes('interrupting_playback') || this.#isKnownNonPremium)
 			return constants.WRAPPER_RESPONSE_NOT_AVAILABLE
 
 		return this.#wrapCall(async () => {
@@ -769,7 +774,7 @@ class Wrapper extends EventEmitter {
 	}
 
 	async nextSong(deviceId = this.#lastDeviceId) {
-		if (this.#lastDisallowFlags.includes('skipping_next') || this.#lastDisallowFlags.includes('interrupting_playback') || this.#lastUser?.product !== 'premium')
+		if (this.#lastDisallowFlags.includes('skipping_next') || this.#lastDisallowFlags.includes('interrupting_playback') || this.#isKnownNonPremium)
 			return constants.WRAPPER_RESPONSE_NOT_AVAILABLE
 
 		return this.#wrapCall(async () => {
@@ -787,7 +792,7 @@ class Wrapper extends EventEmitter {
 	}
 
 	async previousSong(deviceId = this.#lastDeviceId) {
-		if (this.#lastDisallowFlags.includes('skipping_prev') || this.#lastDisallowFlags.includes('interrupting_playback') || this.#lastUser?.product !== 'premium')
+		if (this.#lastDisallowFlags.includes('skipping_prev') || this.#lastDisallowFlags.includes('interrupting_playback') || this.#isKnownNonPremium)
 			return constants.WRAPPER_RESPONSE_NOT_AVAILABLE
 
 		return this.#wrapCall(async () => {
@@ -805,7 +810,7 @@ class Wrapper extends EventEmitter {
 	}
 
 	async turnOffShuffle(deviceId = this.#lastDeviceId) {
-		if (this.#lastDisallowFlags.includes('toggling_shuffle') || this.#lastUser?.product !== 'premium')
+		if (this.#lastDisallowFlags.includes('toggling_shuffle') || this.#isKnownNonPremium)
 			return constants.WRAPPER_RESPONSE_NOT_AVAILABLE
 
 		return this.#wrapCall(async () => {
@@ -820,7 +825,7 @@ class Wrapper extends EventEmitter {
 	}
 
 	async turnOffRepeat(deviceId = this.#lastDeviceId) {
-		if ((this.#lastDisallowFlags.includes('toggling_repeat_context') && this.#lastRepeatState === 'context') || (this.#lastDisallowFlags.includes('toggling_repeat_track') && this.#lastRepeatState === 'track') || this.#lastUser?.product !== 'premium')
+		if ((this.#lastDisallowFlags.includes('toggling_repeat_context') && this.#lastRepeatState === 'context') || (this.#lastDisallowFlags.includes('toggling_repeat_track') && this.#lastRepeatState === 'track') || this.#isKnownNonPremium)
 			return constants.WRAPPER_RESPONSE_NOT_AVAILABLE
 
 		return this.#wrapCall(async () => {
@@ -939,7 +944,7 @@ class Wrapper extends EventEmitter {
 	}
 
 	async playItem(item, offset = undefined, deviceId = this.#lastDeviceId) {
-		if (this.#lastUser?.product !== 'premium')
+		if (this.#isKnownNonPremium)
 			return constants.WRAPPER_RESPONSE_NOT_AVAILABLE
 
 		return this.#wrapCall(async () => {
